@@ -20,7 +20,7 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
-/* Carambeí Clínico · r2612f: menu lateral recolhível e aviso de falta de internet */
+/* Carambeí Clínico · r2612g: menu lateral recolhível e aviso de falta de internet */
 (function(){
   var KEY='cc-rail', root=document.documentElement;
   function stored(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
