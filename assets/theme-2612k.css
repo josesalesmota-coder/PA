@@ -1,0 +1,406 @@
+/* Carambeí Clínico · camada de refinamento visual e segurança (out/2026) */
+:root{--cc-accent:#0f5bbf;--cc-accent-soft:#e6f1ff;--cc-ok:#15803d;--cc-ring:0 0 0 3px rgb(19 96 197 / .30);--cc-shadow:0 1px 2px rgb(22 26 32 / .05),0 8px 24px -12px rgb(22 26 32 / .14)}
+.dark{--cc-accent:#76b0fb;--cc-accent-soft:#1a2738;--cc-shadow:0 1px 2px #0003,0 8px 24px -12px #0008}
+html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+body{-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1}
+/* números tabulares em doses e volumes: evita leitura errada de casas decimais */
+.dose-range,.dose-range *,.medicine-sheet strong,.patient-panel input,.copy-result,.regimen-posology{font-variant-numeric:tabular-nums}
+/* foco visível e acessível em todo o app */
+:where(button,a,input,select,textarea,[role=tab],[role=option]):focus-visible{outline:none!important;box-shadow:var(--cc-ring)!important;border-radius:10px}
+/* evita zoom automático do iOS ao tocar nos campos (fonte >= 16px) */
+@media (max-width:760px){input,select,textarea{font-size:16px!important}}
+/* toque confortável */
+@media (pointer:coarse){button,[role=tab],select,.med-result-open{min-height:44px}}
+/* PEDIATRIA: dados do paciente primeiro — peso e idade antes da busca */
+.pediatric-page .med-workspace>.patient-panel{order:-2}
+.pediatric-page .med-workspace>.clinical-notice{order:-1}
+.pediatric-page .patient-panel{border-radius:18px;box-shadow:var(--cc-shadow);border:1px solid color-mix(in srgb,var(--cc-accent) 22%,transparent)}
+.pediatric-page .patient-heading{background:linear-gradient(90deg,var(--cc-accent-soft),transparent)}
+/* DOSE CALCULADA em destaque */
+.dose-range-selected{border-radius:14px;background:var(--cc-accent-soft)!important;border:1.5px solid color-mix(in srgb,var(--cc-accent) 40%,transparent)!important;padding:.75rem .9rem!important}
+.dose-range-selected strong,.dose-range-selected b{font-size:1.35em;color:var(--cc-accent);letter-spacing:-.01em}
+/* cartões e superfícies com profundidade sutil e consistente */
+.medicine-sheet,.flow-step,.flow-branch,.wb-article-section{border-radius:16px}
+.flow-step{box-shadow:var(--cc-shadow)}
+.flow-step-urgent{border-left:4px solid #dc2626!important}
+.flow-step h4{line-height:1.3}
+.flow-step li{line-height:1.5;margin:.2rem 0}
+/* chip flutuante com o peso/idade do paciente (mobile) */
+#cc-patient-chip{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;gap:.4rem;padding:.55rem .85rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--cc-accent) 35%,transparent);background:color-mix(in srgb,var(--card,#fff) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--foreground,#171c22);font:600 14px/1.1 Geist,system-ui,sans-serif;box-shadow:0 10px 30px -10px rgb(0 0 0 / .35);cursor:pointer}
+#cc-patient-chip b{color:var(--cc-accent);font-variant-numeric:tabular-nums}
+#cc-patient-chip.is-visible{display:inline-flex;animation:cc-pop .18s ease-out}
+@media (min-width:1024px){#cc-patient-chip{display:none!important}}
+@keyframes cc-pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{#cc-patient-chip{display:none!important}}
+/* Prescrição rápida: modificadores SN / ACM */
+.quick-rx-frequency-choices .cc-freq-mod{border-style:dashed!important}
+.quick-rx-frequency-choices .cc-freq-mod[aria-pressed=true]{border-style:solid!important}
+/* r2612a · simplificação */
+/* Início: "Todas as áreas" repete o menu lateral — some quando o menu está à vista */
+@media (min-width:1100px){.home-areas{display:none!important}}
+/* Docs do PA: uma coluna de ferramentas, descrições curtas */
+.pa-document-tools{grid-template-columns:minmax(0,1fr)!important}
+.pa-document-card .pa-document-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pa-document-footnote a{text-decoration:underline;font-weight:600}
+/* Visualizador de PDF: Imprimir é o botão principal; Baixar fica secundário */
+.hosted-pdf-tools .hosted-pdf-print{min-height:44px;padding:0 1.35rem;font-size:1rem;font-weight:700}
+.hosted-pdf-tools .hosted-pdf-save{background:var(--cc-surface)!important;color:var(--cc-ink)!important;border:1px solid var(--cc-line-strong)!important}
+@media print{.cc-print-frame{display:none!important}}
+/* Urgência no início: 3 atalhos preenchem a linha */
+.urgency-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important}
+/* Docs do PA: blocos compactos — só título e ação */
+.pa-document-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))!important;gap:.7rem!important}
+.pa-document-card{padding:.8rem .9rem!important;gap:0!important;border-radius:12px!important}
+.pa-document-card .pa-document-card-top,.pa-document-card .pa-document-description,.pa-document-card .pa-document-category,.pa-document-card .pa-document-metadata{display:none!important}
+.pa-document-card h3{font-size:1rem!important;line-height:1.3!important;margin:0 0 .6rem!important}
+.pa-document-actions{border-top:0!important;padding-top:0!important;gap:.4rem!important;flex-wrap:wrap}
+.pa-document-actions a,.pa-document-actions button{min-height:38px!important;padding:0 .75rem!important;font-size:.875rem!important}
+@media (max-width:640px){.pa-document-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pa-document-actions a,.pa-document-actions button{flex:1 1 auto}}
+
+/* r2612b · marca azul; gravidade e urgência clínica continuam em vermelho */
+html:root body .ob-root{--ob-critical:#c8102e;--ob-critical-soft:#fdecee}
+html.dark:root body .ob-root{--ob-critical:#ff5d76;--ob-critical-soft:#3f1520}
+html:root body .ob-node-critical .ob-node-card,html:root body .ob-safety-stop{background:#fdecee}
+html:root body .ob-node-critical .ob-node-tone{color:#98091f}
+html.dark:root body .ob-node-critical .ob-node-card,html.dark:root body .ob-safety-stop{background:#3f1520}
+html.dark:root body .ob-node-critical .ob-node-tone{color:#ffa1b0}
+:root{--chart-1:#2563eb;--chart-2:#0ea5e9;--chart-3:#d97706;--chart-4:#dc2626;--chart-5:#64748b}
+/* fluxogramas com 3 ramos: o último ocupa a linha inteira */
+.flow-branches>.flow-branch:nth-child(odd):last-child{grid-column:1/-1}
+
+/* r2612c · revisão geral */
+/* Emergência: sem pílula fixa em laranja (parecia item selecionado) */
+html:root body .clinical-modern .main-navigation .nav-emergencia{background:transparent!important;color:var(--foreground)!important;font-weight:600}
+html:root body .clinical-modern .main-navigation .nav-emergencia svg{color:var(--cc-urgent)!important}
+html:root body .clinical-modern .main-navigation .nav-emergencia:hover{background:var(--cc-urgent-soft)!important}
+/* abas únicas não precisam aparecer */
+.unified-emergency [role=tablist]:has(>[role=tab]:only-child){display:none}
+/* pediatria: placeholder do campo de idade cortado */
+.pediatric-page input::placeholder{font-size:.9rem;opacity:.7;text-overflow:clip}
+/* início: por situação clínica */
+.home-situations{margin:1.25rem 0 0}
+.home-situations .situation-group{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-top:.6rem}
+.home-situations h3{flex:0 0 4.5rem;margin:0;font-size:.8rem;font-weight:650;color:var(--muted-foreground)}
+.situation-chips{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 20rem}
+.situation-chip{display:inline-flex;align-items:center;gap:.4rem;min-height:38px;padding:0 .85rem;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--foreground);font-size:.875rem;font-weight:550;cursor:pointer;transition:background .15s,border-color .15s}
+.situation-chip:hover{background:var(--accent);border-color:var(--primary)}
+.situation-chip:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.situation-chip em{font-style:normal;font-size:.68rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:.1rem .4rem;border-radius:999px;background:var(--primary);color:var(--primary-foreground)}
+@media (max-width:640px){.home-situations h3{flex-basis:100%}.situation-chip{min-height:40px}}
+/* Docs do PA: filtro por categoria */
+.pa-document-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.25rem 0 .75rem}
+.pa-document-chips button{min-height:36px;padding:0 .8rem;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--foreground);font-size:.85rem;font-weight:550;cursor:pointer;white-space:nowrap}
+.pa-document-chips button:hover{border-color:var(--primary)}
+.pa-document-chips button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
+.pa-document-chips button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media (max-width:640px){.pa-document-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-1rem;padding:0 1rem .25rem;scrollbar-width:none}.pa-document-chips::-webkit-scrollbar{display:none}.pa-document-chips button{flex:none}}
+
+/* ============================================================
+   r2612e · nova camada visual (dez/2026)
+   Fonte própria, cabeçalho e menu mais leves, barra "Voltar" enxuta,
+   início reorganizado, menu lateral recolhível e celular com barra flutuante.
+   O brilho azul da marca (linha do cabeçalho e botões) continua.
+   ============================================================ */
+@font-face{font-family:Geist;src:url(./fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(./fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  --cc-font:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cc-surface:#fff;--cc-bg:#f4f6f8;--cc-ink:#0f1c2a;--cc-muted:#5b6676;
+  --cc-line:#e1e6ec;--cc-line-strong:#cdd5df;
+  --cc-urgent:#d4351c;--cc-urgent-soft:#fdeceb;
+  --cc-tint:color-mix(in srgb,var(--primary) 9%,var(--cc-surface));
+  --cc-card-shadow:0 1px 2px rgb(15 28 42 / .04),0 10px 28px -18px rgb(15 28 42 / .22);
+  --cc-rail:72px;
+}
+.dark{
+  --cc-surface:#151b23;--cc-bg:#0d1116;--cc-ink:#e8edf3;--cc-muted:#a4afbd;
+  --cc-line:#26303c;--cc-line-strong:#364250;
+  --cc-urgent:#ff6b55;--cc-urgent-soft:#3a1a17;
+  --cc-card-shadow:0 1px 2px #0004,0 12px 30px -18px #000a;
+}
+html:root body .clinical-app.clinical-modern :is(h1,h2,h3,h4,p,span,button,input,select,textarea,label,a,li,td,th,summary){font-family:var(--cc-font)}
+html:root body .clinical-app.clinical-modern .site-clock-time,html:root body .clinical-app.clinical-modern kbd{font-family:"Geist Mono",ui-monospace,Consolas,monospace}
+html:root body .clinical-app.clinical-modern :is(h1,h2,h3){text-wrap:balance}
+html:root body .clinical-app.clinical-modern :is(p,li){text-wrap:pretty}
+
+/* ---------- Cabeçalho ---------- */
+html:root body .clinical-app.clinical-modern .app-header{position:sticky;top:0;z-index:45;-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px)}
+html:root body .clinical-app.clinical-modern .header-location span{font-size:.72rem;font-weight:550;color:var(--cc-muted);letter-spacing:0}
+html:root body .clinical-app.clinical-modern .header-location strong{font-size:1.02rem;letter-spacing:-.015em}
+html:root body .clinical-app.clinical-modern .header-search{height:42px;border-radius:12px;background:var(--cc-bg)!important;border:1px solid var(--cc-line)!important;box-shadow:none!important;color:var(--cc-muted);transition:border-color .15s,background .15s}
+html:root body .clinical-app.clinical-modern .header-search:hover{border-color:var(--cc-line-strong)!important;background:var(--cc-surface)!important}
+html:root body .clinical-app.clinical-modern .header-search kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border:1px solid var(--cc-line-strong);border-bottom-width:2px;border-radius:7px;background:var(--cc-surface);color:var(--cc-muted);font-size:.74rem;font-weight:600;margin-left:auto}
+html:root body .clinical-app.clinical-modern .site-clock{background:transparent!important;border:0!important;box-shadow:none!important;min-width:0!important;padding:0 .5rem!important;gap:.15rem}
+html:root body .clinical-app.clinical-modern .site-clock-time{font-size:1.1rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html:root body .clinical-app.clinical-modern .site-clock-date{font-size:.7rem;color:var(--cc-muted)}
+
+/* ---------- Menu lateral ---------- */
+html:root body .clinical-app.clinical-modern .app-navigation{scrollbar-width:thin}
+html:root body .clinical-app.clinical-modern .main-navigation .nav-item{min-height:40px;font-weight:540;letter-spacing:-.005em}
+html:root body .clinical-app.clinical-modern .nav-section-label{font-size:.72rem;font-weight:650;color:var(--cc-muted);opacity:.9;letter-spacing:.01em;margin-top:.35rem}
+#cc-rail-toggle{display:none}
+@media (min-width:1100px){
+  #cc-rail-toggle{display:inline-flex;align-items:center;gap:.55rem;width:100%;min-height:38px;margin-top:.5rem;padding:0 .7rem;border:0;border-radius:10px;background:transparent;color:var(--cc-muted);font:550 .84rem var(--cc-font);cursor:pointer}
+  #cc-rail-toggle:hover{background:var(--cc-bg);color:var(--cc-ink)}
+  #cc-rail-toggle svg{width:18px;height:18px;flex:none;transition:transform .2s}
+  html.cc-rail #cc-rail-toggle svg{transform:rotate(180deg)}
+  html.cc-rail body .clinical-app .workspace-tabs{grid-template-columns:var(--cc-rail) minmax(0,1fr)!important}
+  html.cc-rail body .clinical-app .app-header{grid-template-columns:var(--cc-rail) minmax(0,1fr)!important}
+  html.cc-rail body .clinical-app .app-navigation{width:var(--cc-rail);padding-inline:.6rem;overflow-x:hidden}
+  html.cc-rail body .clinical-app .app-brand{width:var(--cc-rail);padding-inline:0;justify-content:center}
+  html.cc-rail body .clinical-app .app-brand>div:last-child,
+  html.cc-rail body .clinical-app .nav-section-label,
+  html.cc-rail body .clinical-app .navigation-label,
+  html.cc-rail body .clinical-app .nav-full-label,
+  html.cc-rail body .clinical-app .nav-short-label,
+  html.cc-rail body .clinical-app .author-credit,
+  html.cc-rail #cc-rail-toggle span{display:none!important}
+  html.cc-rail body .clinical-app .main-navigation .nav-item{justify-content:center;padding-inline:0!important}
+  html.cc-rail #cc-rail-toggle{justify-content:center;padding:0}
+}
+
+html:root body .clinical-app.clinical-modern .main-navigation .nav-item[data-state=active]{background:var(--cc-tint)!important;background-image:none!important;color:var(--primary)!important;box-shadow:none!important}
+html:root body .clinical-app.clinical-modern .main-navigation .nav-item[data-state=active]::before{background:var(--primary)!important;background-image:none!important;width:3px;border-radius:0 3px 3px 0}
+html:root body .clinical-app.clinical-modern .main-navigation .nav-item:not([data-state=active]):hover{background:var(--cc-bg)!important}
+html:root body .clinical-modern .workspace-main [data-slot=button][data-variant=default]{background:var(--primary)!important;background-image:none!important;background-size:auto!important;animation:none!important;border-color:transparent!important;box-shadow:none!important;color:var(--primary-foreground,#fff)!important}
+html:root body .clinical-modern .workspace-main [data-slot=button][data-variant=default]:hover{filter:brightness(1.1)}
+html:root body .clinical-app.clinical-modern .pa-document-actions a{border-radius:10px;min-height:40px;font-weight:600}
+
+/* ---------- Barra "Voltar" enxuta ---------- */
+html:root body .clinical-app.clinical-modern .site-back-navigation{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.9rem clamp(1rem,2.4vw,2.1rem) 0;background:transparent!important;border:0!important}
+html:root body .clinical-app.clinical-modern .site-back-navigation .site-back-button{height:36px;min-height:36px;padding:0 .75rem 0 .55rem;border:0!important;border-radius:10px;background:transparent!important;box-shadow:none!important;color:var(--cc-muted);font-size:.92rem;font-weight:600;gap:.3rem}
+html:root body .clinical-app.clinical-modern .site-back-navigation .site-back-button::before{content:"←";font-size:1.05em;line-height:1}
+html:root body .clinical-app.clinical-modern .site-back-navigation .site-back-button:hover{background:var(--cc-surface)!important;color:var(--cc-ink)}
+html:root body .clinical-app.clinical-modern .site-back-navigation :is(button,a):not(.site-back-button){height:34px;min-height:34px;border-radius:10px;font-size:.82rem;font-weight:550;color:var(--cc-muted);background:transparent!important;border:1px solid var(--cc-line)!important;box-shadow:none!important}
+html:root body .clinical-app.clinical-modern .site-back-navigation :is(button,a):not(.site-back-button):hover{background:var(--cc-surface)!important;color:var(--cc-ink)}
+
+/* ---------- Títulos de página ---------- */
+html:root body .clinical-app.clinical-modern .page-heading h2,html:root body .clinical-app.clinical-modern .em-heading h2,html:root body .clinical-app.clinical-modern .wb-directory-heading h2{font-size:clamp(1.5rem,2.1vw,1.95rem);letter-spacing:-.03em;line-height:1.15}
+html:root body .clinical-app.clinical-modern .page-heading p,html:root body .clinical-app.clinical-modern .em-heading p,html:root body .clinical-app.clinical-modern .wb-directory-heading p{color:var(--cc-muted)}
+
+/* ---------- Troca de tela ---------- */
+@keyframes cc-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html:root body .clinical-app.clinical-modern .workspace-main>[role=tabpanel][data-state=active]{animation:cc-in .2s ease-out both}
+
+/* ---------- Início ---------- */
+html:root body .clinical-app.clinical-modern .clinical-hub{max-width:1180px;margin-inline:auto;gap:1.35rem}
+/* Urgência */
+html:root body .clinical-app.clinical-modern .urgency-panel{position:relative;overflow:hidden;background:linear-gradient(180deg,#10243a,#0a1829)!important;border:1px solid #1e3652!important;border-radius:22px;padding:1.2rem 1.3rem 1.1rem;box-shadow:0 24px 40px -28px rgb(6 18 34 / .7)}
+html:root body .clinical-app.clinical-modern .urgency-panel::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--cc-urgent),#ff9a5a 40%,transparent 85%)}
+html:root body .clinical-app.clinical-modern .urgency-head{gap:.65rem}
+html:root body .clinical-app.clinical-modern .urgency-mark{background:var(--cc-urgent)!important;background-image:none!important;border-radius:11px;box-shadow:0 6px 16px -6px var(--cc-urgent)}
+html:root body .clinical-app.clinical-modern .urgency-head h2{font-size:1.08rem;letter-spacing:-.02em}
+html:root body .clinical-app.clinical-modern .urgency-head p{color:#9fb3c8}
+html:root body .clinical-app.clinical-modern .urgency-grid button{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;justify-items:start;grid-template-areas:"i t" "i s";column-gap:.85rem;row-gap:.1rem;align-items:center;text-align:left;padding:.95rem 1rem;border-radius:16px;background:rgb(255 255 255 / .055)!important;border:1px solid rgb(255 255 255 / .11)!important;box-shadow:none!important;transition:background .15s,border-color .15s,transform .15s}
+html:root body .clinical-app.clinical-modern .urgency-grid button svg{grid-area:i;box-sizing:content-box;width:20px;height:20px;padding:10px;border-radius:12px;background:rgb(120 175 255 / .16);color:#9cc7ff}
+html:root body .clinical-app.clinical-modern .urgency-grid button strong{grid-area:t;font-size:1.04rem;letter-spacing:-.015em}
+html:root body .clinical-app.clinical-modern .urgency-grid button small{grid-area:s;color:#9fb3c8;font-size:.82rem}
+html:root body .clinical-app.clinical-modern .urgency-grid button:hover{background:rgb(255 255 255 / .1)!important;border-color:rgb(255 255 255 / .22)!important;transform:translateY(-1px)}
+html:root body .clinical-app.clinical-modern .urgency-links{gap:.45rem}
+html:root body .clinical-app.clinical-modern .urgency-links button{min-height:36px;padding:0 .85rem;border-radius:999px;background:transparent!important;border:1px solid rgb(255 255 255 / .2)!important;color:#dbe8f5!important;font-size:.84rem;font-weight:550;box-shadow:none!important}
+html:root body .clinical-app.clinical-modern .urgency-links button:hover{background:rgb(255 255 255 / .1)!important}
+/* Por situação clínica */
+html:root body .clinical-app.clinical-modern .home-situations{margin:.2rem 0 0;padding:1.1rem 1.25rem 1.2rem;background:var(--cc-surface);border:1px solid var(--cc-line);border-radius:20px;box-shadow:var(--cc-card-shadow)}
+html:root body .clinical-app.clinical-modern .home-situations .simple-section-heading h2{font-size:1.02rem;letter-spacing:-.015em;margin:0}
+html:root body .clinical-app.clinical-modern .home-situations .situation-group{margin-top:.8rem;align-items:flex-start}
+html:root body .clinical-app.clinical-modern .home-situations h3{padding-top:.55rem;font-size:.78rem;color:var(--cc-muted)}
+html:root body .clinical-app.clinical-modern .situation-chip{background:var(--cc-bg);border:1px solid transparent;color:var(--cc-ink);min-height:36px;font-size:.86rem}
+html:root body .clinical-app.clinical-modern .situation-chip:hover{background:var(--cc-tint);border-color:color-mix(in srgb,var(--primary) 45%,transparent)}
+html:root body .clinical-app.clinical-modern .situation-chip em{font-size:.62rem;letter-spacing:.02em}
+/* Rotina e favoritos */
+html:root body .clinical-app.clinical-modern .home-columns{grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:1.1rem;align-items:start}
+html:root body .clinical-app.clinical-modern .home-routine,html:root body .clinical-app.clinical-modern .simple-favorites{background:var(--cc-surface)!important;border:1px solid var(--cc-line)!important;border-radius:20px;box-shadow:var(--cc-card-shadow)!important;padding:1.1rem 1.2rem}
+html:root body .clinical-app.clinical-modern .home-routine .simple-section-heading h2,html:root body .clinical-app.clinical-modern .simple-favorites .simple-section-heading h2{font-size:1.02rem;letter-spacing:-.015em}
+html:root body .clinical-app.clinical-modern .home-routine li button{border-radius:14px;transition:background .15s,border-color .15s}
+html:root body .clinical-app.clinical-modern .home-routine li button:hover{background:var(--cc-tint)}
+html:root body .clinical-app.clinical-modern .home-routine li button>svg:first-child{box-sizing:content-box;width:20px;height:20px;padding:8px;border-radius:11px;background:var(--cc-tint);color:var(--primary)}
+
+/* ---------- Docs do PA ---------- */
+html:root body .clinical-app.clinical-modern .pa-document-chips button:not([aria-pressed=true]){background:var(--cc-surface);border-color:var(--cc-line)}
+html:root body .clinical-app.clinical-modern .pa-document-card{background:var(--cc-surface)!important;border:1px solid var(--cc-line)!important;border-radius:16px!important;box-shadow:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+@media (hover:hover){html:root body .clinical-app.clinical-modern .pa-document-card:hover{border-color:color-mix(in srgb,var(--primary) 40%,var(--cc-line))!important;box-shadow:var(--cc-card-shadow);transform:translateY(-1px)}}
+html:root body .clinical-app.clinical-modern .pa-document-card h3{letter-spacing:-.015em}
+html:root body .clinical-app.clinical-modern .pa-document-actions>a,html:root body .clinical-app.clinical-modern .pa-document-actions>button:only-child{flex:1 1 100%;justify-content:center}
+html:root body .clinical-app.clinical-modern .pa-document-actions>button:not(:only-child){flex:1 1 0;background:transparent!important;border:1px solid var(--cc-line-strong)!important;color:var(--cc-ink)!important;box-shadow:none!important;background-image:none!important}
+html:root body .clinical-app.clinical-modern .pa-document-actions>button:not(:only-child):hover{background:var(--cc-bg)!important}
+
+/* ---------- Emergência e listas ---------- */
+html:root body .clinical-app.clinical-modern .em-groups button{border-radius:14px;border-color:var(--cc-line);background:var(--cc-surface)}
+html:root body .clinical-app.clinical-modern .wb-accordion>div{border-radius:16px;border-color:var(--cc-line);background:var(--cc-surface);box-shadow:none;overflow:hidden}
+html:root body .clinical-app.clinical-modern .wb-accordion h3 button{min-height:58px}
+
+/* ---------- Rolagem ---------- */
+@supports (scrollbar-color:auto){html{scrollbar-color:var(--cc-line-strong) transparent}}
+
+/* ---------- Celular ---------- */
+@media (max-width:760px){
+  html:root body .clinical-app.clinical-modern .app-header{display:flex!important;align-items:center;flex-wrap:nowrap;height:58px!important;padding:0 .75rem!important;gap:.5rem;grid-template-columns:none!important}
+  html:root body .clinical-app.clinical-modern .app-brand{width:auto!important;flex:0 1 auto;min-width:0;padding:0!important;border:0!important;gap:.5rem}
+  html:root body .clinical-app.clinical-modern .app-brand>div:last-child{min-width:0}
+  html:root body .clinical-app.clinical-modern .app-brand p{display:none}
+  html:root body .clinical-app.clinical-modern .app-brand h1{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:root body .clinical-app.clinical-modern .header-workspace{flex:1 1 auto!important;min-width:0!important;width:auto;padding:0!important;gap:.35rem;flex-wrap:nowrap;justify-content:flex-end}
+  html:root body .clinical-app.clinical-modern .header-location{display:none!important}
+  html:root body .clinical-app.clinical-modern:has(.home-search-mobile) .header-search{display:none!important}
+  html:root body .clinical-app.clinical-modern .header-search{flex:0 0 40px;width:40px!important;min-width:40px!important;height:40px;padding:0!important;justify-content:center;margin-left:auto}
+  html:root body .clinical-app.clinical-modern .header-search :is(.search-long,.search-short,kbd){display:none!important}
+  html:root body .clinical-app.clinical-modern .site-clock{display:flex!important;padding:0 .1rem!important;gap:0;flex-direction:row;align-items:center;flex:0 0 auto}
+  html:root body .clinical-app.clinical-modern .site-clock-date,html:root body .clinical-app.clinical-modern .site-clock-flag{display:none!important}
+  html:root body .clinical-app.clinical-modern .site-clock-time{font-size:.9rem}
+  html:root body .clinical-app.clinical-modern .header-tools{gap:.2rem;flex:0 0 auto}
+  html:root body .clinical-app.clinical-modern .site-theme-toggle{gap:0;padding:0 .1rem!important;min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+  html:root body .clinical-app.clinical-modern .site-theme-toggle>svg{display:none}
+  html:root body .clinical-app.clinical-modern .site-theme-toggle [role=switch]{display:flex!important;align-items:center;width:42px!important;min-width:42px!important;height:24px!important;min-height:0!important;padding:2px!important}
+  html:root body .clinical-app.clinical-modern .site-theme-toggle [data-slot=switch-thumb]{display:block!important;width:20px!important;height:20px!important}
+  html:root body .clinical-app.clinical-modern .site-back-navigation{padding:.6rem 1rem 0}
+  html:root body .clinical-app.clinical-modern .clinical-hub{padding:1rem 1rem 6.5rem!important;gap:1rem}
+  html:root body .clinical-app.clinical-modern .home-columns{grid-template-columns:1fr}
+  html:root body .clinical-app.clinical-modern .home-situations{padding:1rem}
+  html:root body .clinical-app.clinical-modern .workspace-main{padding-bottom:6.25rem}
+  html:root body .clinical-app.clinical-modern .pa-document-grid{grid-template-columns:1fr!important}
+  html:root body .clinical-app.clinical-modern .pa-document-actions>a,html:root body .clinical-app.clinical-modern .pa-document-actions>button:only-child{flex-basis:100%}
+  /* barra inferior flutuante */
+  html:root body .clinical-app.clinical-modern .app-navigation{position:fixed!important;left:.6rem;right:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom,0px));top:auto!important;height:auto!important;width:auto!important;z-index:60;padding:.3rem!important;border:1px solid var(--cc-line)!important;border-radius:22px;background:color-mix(in srgb,var(--cc-surface) 90%,transparent)!important;-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);box-shadow:0 18px 40px -14px rgb(10 24 40 / .45)}
+  html:root body .clinical-app.clinical-modern .app-navigation .nav-item,html:root body .clinical-app.clinical-modern .app-navigation .mobile-menu-button{border-radius:16px;min-height:54px}
+  #cc-patient-chip{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:350px){html:root body .clinical-app.clinical-modern .site-clock{display:none!important}}
+
+/* ---------- Sem conexão ---------- */
+#cc-offline{position:fixed;left:50%;top:10px;transform:translate(-50%,-140%);z-index:90;display:flex;align-items:center;gap:.5rem;max-width:calc(100vw - 24px);padding:.55rem .9rem;border-radius:999px;background:#13243a;color:#e9f1fa;font:600 .84rem/1.2 var(--cc-font);box-shadow:0 14px 34px -12px rgb(0 0 0 / .5);transition:transform .25s ease}
+#cc-offline::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffb347;flex:none}
+#cc-offline.is-on{transform:translate(-50%,0)}
+@media print{#cc-offline,#cc-rail-toggle{display:none!important}}
+
+/* ---------- Tela de carregamento (some quando o site monta) ---------- */
+.cc-boot{min-height:100vh;background:#f4f6f8;display:flex;flex-direction:column;font-family:var(--cc-font)}
+.cc-boot-bar{height:64px;background:#fff;border-bottom:1px solid #e1e6ec;flex:none}
+.cc-boot-body{flex:1;display:flex;min-height:0}
+.cc-boot-side{width:260px;background:#fff;border-right:1px solid #e1e6ec;flex:none}
+.cc-boot-main{flex:1;padding:2rem;display:grid;gap:1rem;align-content:start}
+.cc-boot-main i{display:block;height:120px;border-radius:20px;background:linear-gradient(90deg,#e7ebf0,#f0f3f7,#e7ebf0);}
+.cc-boot-main i:first-child{height:170px;background-color:#10243a;background-image:none}
+@media (max-width:760px){.cc-boot-side{display:none}.cc-boot-bar{height:58px}.cc-boot-main{padding:1rem}}
+@media (prefers-color-scheme:dark){html:not(.light) .cc-boot{background:#0d1116}html:not(.light) .cc-boot-bar,html:not(.light) .cc-boot-side{background:#151b23;border-color:#26303c}html:not(.light) .cc-boot-main i{background-image:linear-gradient(90deg,#18202a,#1f2a36,#18202a)}html:not(.light) .cc-boot-main i:first-child{background-image:none;background-color:#0a1829}}
+
+/* ---------- Atalho da prescrição rápida (início) e prescrição básica ---------- */
+html:root body .clinical-app.clinical-modern .home-rx{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.75rem;align-items:stretch}
+html:root body .clinical-app.clinical-modern .home-rx-main{display:flex;align-items:center;gap:.95rem;min-height:72px;padding:.9rem 1.2rem;border:0!important;border-radius:18px;background:var(--primary)!important;background-image:none!important;color:var(--primary-foreground,#fff)!important;text-align:left;cursor:pointer;box-shadow:0 14px 28px -18px var(--primary)!important;transition:filter .15s,transform .15s}
+html:root body .clinical-app.clinical-modern .home-rx-main:hover{filter:brightness(1.08);transform:translateY(-1px)}
+html:root body .clinical-app.clinical-modern .home-rx-main>svg:first-child{box-sizing:content-box;width:22px;height:22px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--primary-foreground,#fff) 18%,transparent);flex:none}
+html:root body .clinical-app.clinical-modern .home-rx-main>span{display:grid;gap:.15rem;min-width:0}
+html:root body .clinical-app.clinical-modern .home-rx-main strong{font-size:1.06rem;letter-spacing:-.015em}
+html:root body .clinical-app.clinical-modern .home-rx-main small{font-size:.84rem;opacity:.86}
+html:root body .clinical-app.clinical-modern .home-rx-main>svg:last-child{margin-left:auto;flex:none}
+html:root body .clinical-app.clinical-modern .home-rx-basic{padding:0 1.25rem;border-radius:18px;border:1px solid color-mix(in srgb,var(--primary) 38%,var(--cc-line))!important;background:var(--cc-surface)!important;color:var(--primary)!important;font-size:.92rem;font-weight:650;cursor:pointer;max-width:15rem;line-height:1.3}
+html:root body .clinical-app.clinical-modern .home-rx-basic:hover{background:var(--cc-tint)!important}
+@media (max-width:760px){html:root body .clinical-app.clinical-modern .home-rx{grid-template-columns:1fr}html:root body .clinical-app.clinical-modern .home-rx-basic{max-width:none;min-height:48px}}
+
+html:root body .quick-rx .quick-rx-basic{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin:.35rem 0 1rem;padding:.8rem 1rem;border:1px solid color-mix(in srgb,var(--primary) 30%,var(--cc-line));border-radius:14px;background:var(--cc-tint)}
+html:root body .quick-rx .quick-rx-basic-btn{flex:none;min-height:44px;padding:0 1.15rem;border:0!important;border-radius:10px;background:var(--primary)!important;background-image:none!important;color:var(--primary-foreground,#fff)!important;font-size:.92rem;font-weight:650;cursor:pointer}
+html:root body .quick-rx .quick-rx-basic-btn:hover{filter:brightness(1.1)}
+html:root body .quick-rx .quick-rx-basic small{flex:1 1 260px;margin:0;color:var(--cc-muted);font-size:.8rem;line-height:1.55}
+html:root body .quick-rx .quick-rx-cart{margin-top:-.55rem}
+@media print{.home-rx,.quick-rx-basic{display:none!important}}
+
+/* ---------- Prescrição rápida: painel de ordens enxuto e frequência simples ---------- */
+.quick-rx .quick-rx-columns{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px}
+@media (max-width:1100px){.quick-rx .quick-rx-columns{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+@media (max-width:850px){.quick-rx .quick-rx-columns{grid-template-columns:1fr}}
+.quick-rx .quick-rx-catalog,.quick-rx .quick-rx-selected{padding:16px}
+.quick-rx .quick-rx-option{min-height:0;padding:9px 11px;gap:9px;border-radius:11px}
+.quick-rx .quick-rx-option strong{font-size:.88rem;line-height:1.35}
+.quick-rx .quick-rx-option small{margin-top:2px;font-size:.75rem;line-height:1.4}
+.quick-rx .quick-rx-tag{margin-top:6px}
+.quick-rx .quick-rx-order.qx{display:grid;gap:8px;margin:0 0 10px;padding:10px 12px 12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.quick-rx .qx-legend{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+.quick-rx .qx-head{display:flex;align-items:center;gap:10px}
+.quick-rx .qx-num{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--primary) 12%,var(--card));color:var(--primary);font-size:.8rem}
+.quick-rx .qx-title{min-width:0;flex:1}
+.quick-rx .qx-title strong{display:block;font-size:.95rem;line-height:1.3;overflow-wrap:anywhere}
+.quick-rx .qx-title small{color:var(--muted-foreground);font-size:.72rem}
+.quick-rx .qx-via{display:flex;align-items:center;gap:6px;flex:none}
+.quick-rx .qx-via label{margin:0;font-size:.75rem;color:var(--muted-foreground)}
+.quick-rx .qx-via input{width:84px;min-height:36px;padding:4px 8px;font-size:.9rem}
+.quick-rx .qx-remove{flex:none;min-height:36px;padding:0 8px;color:var(--muted-foreground)}
+.quick-rx .qx-remove:hover{color:var(--destructive,#c62828)}
+.quick-rx .qx-dose,.quick-rx .qx-text{display:grid;gap:4px;min-width:0}
+.quick-rx .qx-dose label,.quick-rx .qx-text label,.quick-rx .qx-more label,.quick-rx .qx-reason label{margin:0;font-size:.75rem;color:var(--muted-foreground);font-weight:550}
+.quick-rx .qx-dose select{min-height:38px;padding:5px 9px;font-size:.88rem}
+.quick-rx .qx-text textarea{min-height:58px;padding:7px 9px;font-size:.9rem;line-height:1.4}
+.quick-rx .qx-freq{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px;border-radius:11px;background:color-mix(in srgb,var(--primary) 5%,var(--background))}
+.quick-rx .qx-iv{display:flex;gap:4px;flex:6 1 290px}
+.quick-rx .qx-mod{display:flex;gap:4px;flex:4 1 300px}
+.quick-rx .qx-iv button{flex:1 1 0;min-width:0}
+.quick-rx .qx-mod button{flex:1 1 auto}
+.quick-rx .qx-freq button{min-height:36px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:.8rem;font-weight:550;line-height:1.2;text-align:center;cursor:pointer;white-space:nowrap}
+.quick-rx .qx-freq button:hover{border-color:var(--primary)}
+.quick-rx .qx-freq button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground,#fff);font-weight:700}
+.quick-rx .qx-reason{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;flex:1 1 100%}
+.quick-rx .qx-reason input{min-height:36px;padding:4px 9px;font-size:.88rem}
+.quick-rx .qx-result{flex:1 1 100%;font-size:.78rem;color:var(--muted-foreground);line-height:1.35}
+.quick-rx .qx-more summary,.quick-rx .qx.quick-rx-order .quick-rx-caution summary{cursor:pointer;padding:2px 0;font-size:.8rem;color:var(--muted-foreground);font-weight:550}
+.quick-rx .qx-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.quick-rx .qx-more-grid>div{display:grid;gap:4px;min-width:0}
+.quick-rx .qx-wide{grid-column:1/-1}
+.quick-rx .qx-more-grid input{min-height:36px;padding:4px 9px;font-size:.88rem}
+.quick-rx .qx .quick-rx-caution{border-top:0;padding-top:0}
+@media (max-width:540px){
+  .quick-rx .qx-iv{flex-wrap:wrap}
+  .quick-rx .qx-iv button{flex:1 1 30%;min-height:42px}
+  .quick-rx .qx-mod{flex-wrap:wrap}
+  .quick-rx .qx-mod button{flex:1 1 30%;min-height:42px;white-space:normal}
+  .quick-rx .qx-remove span{display:none}
+  .quick-rx .qx-head{flex-wrap:wrap}
+  .quick-rx .qx-title{flex:1 1 0;min-width:120px}
+  .quick-rx .qx-via{order:5;flex:1 1 100%}
+  .quick-rx .qx-via input{flex:1;width:auto}
+  .quick-rx .qx-more-grid{grid-template-columns:1fr}
+}
+}
+/* folha impressa: frequência e via em negrito para a enfermagem */
+.quick-rx-print-table td:nth-child(3),.quick-rx-print-table td:nth-child(4){font-weight:700}
+.quick-rx .qx-foot{display:flex;flex-wrap:wrap;gap:0 20px;align-items:flex-start}
+.quick-rx .qx-foot>details[open]{flex:1 1 100%}
+.quick-rx .qx-foot summary{padding:4px 0}
+#cc-offline:not(.is-on){visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+
+/* revisão v1.1 pendente de aprovação (protocolos) */
+.protocol-site-revision.is-pending{background:#fff7ea;border-color:#e0b46a;border-left:4px solid #b45309;color:#3a2a10}
+.protocol-site-revision.is-pending>summary{color:#7c2d12;font-weight:700}
+.protocol-site-revision.is-pending .protocol-site-revision-status{font-weight:600}
+.protocol-site-revision.is-pending a{color:#7c2d12}
+@media (prefers-color-scheme:dark){.protocol-site-revision.is-pending{background:#2f2616!important;border-color:#7a5a1f!important;border-left-color:#f59e0b!important;color:#f3e6cf!important}.protocol-site-revision.is-pending>summary{color:#fbbf24}.protocol-site-revision.is-pending a{color:#fcd34d}}
+:root[data-theme=dark] .protocol-site-revision.is-pending,.dark .protocol-site-revision.is-pending{background:#2f2616!important;border-color:#7a5a1f!important;border-left-color:#f59e0b!important;color:#f3e6cf!important}
+@media print{.protocol-site-revision.is-pending{display:block!important;border:1px solid #b45309;background:#fff!important;color:#000!important}.protocol-site-revision.is-pending[open]>*{display:block}}
+
+/* tabelas de 3 colunas nos protocolos: primeira coluna legível */
+.protocol-document table:has(tr>*:nth-child(3):last-child):not(:has(tr>*:nth-child(4))) tr>*:first-child{min-width:8.75rem;word-break:normal;overflow-wrap:normal;hyphens:manual}
+.protocol-document table:has(tr>*:nth-child(3):last-child):not(:has(tr>*:nth-child(4))) tr>*:nth-child(2),.protocol-document table:has(tr>*:nth-child(3):last-child):not(:has(tr>*:nth-child(4))) tr>*:nth-child(3){min-width:14rem;width:40%}
+
+/* r2612k · calculadora DVA: etiqueta de preparo de referência e resumo para copiar */
+html:root body .dva-ref-badge{margin:-.2rem 0 0;justify-self:start;display:inline-block;font-size:.75rem;font-weight:650;line-height:1.3;color:var(--cc-muted);background:var(--cc-raised);border:1px dashed var(--cc-line-strong);border-radius:999px;padding:.15rem .6rem}
+html:root body .dva-summary{position:sticky;bottom:.75rem;z-index:15;display:grid;gap:.5rem;padding:.7rem .9rem;background:var(--cc-surface);border:1px solid var(--cc-line-strong);border-radius:16px;box-shadow:var(--cc-shadow-lift)}
+html:root body .dva-summary-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem}
+html:root body .dva-summary-bar h3{margin:0;font-size:1rem;font-weight:650;color:var(--cc-ink)}
+html:root body .dva-summary-bar p{margin:.1rem 0 0;font-size:.8125rem;color:var(--cc-muted)}
+html:root body .dva-summary-text summary{cursor:pointer;font-size:.875rem;font-weight:600;color:var(--cc-accent-ink)}
+html:root body .dva-summary-text ul{margin:.4rem 0 0;padding-left:1.1rem;display:grid;gap:.3rem;font-size:.8125rem;line-height:1.45;color:var(--cc-ink);max-height:40vh;overflow:auto;-webkit-user-select:text;user-select:text}
+@media (max-width:1100px){html:root body .dva-summary{bottom:calc(5.4rem + env(safe-area-inset-bottom,0px))}}
+@media (max-width:640px){html:root body .dva-summary{padding:.5rem .7rem;gap:.25rem;border-radius:14px}html:root body .dva-summary-bar{flex-wrap:nowrap;gap:.5rem}html:root body .dva-summary-bar h3{font-size:.9375rem}html:root body .dva-summary-bar p{font-size:.75rem}html:root body .dva-summary .dva-copy{flex:none;min-height:40px;padding:0 .7rem}html:root body .dva-summary-text summary{font-size:.8125rem}}
+@media print{html:root body .dva-summary{position:static;box-shadow:none}}
+
+/* r2612k · fluxogramas: abas compactas e fluxos próprios pendentes de aprovação */
+html:root body .flow-topic-tabs{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:stretch;justify-content:flex-start;gap:.4rem;padding:.5rem;height:auto;width:100%}
+html:root body .flow-topic-tabs [role=tab]{flex:0 1 auto;flex-direction:row!important;flex-wrap:nowrap;white-space:nowrap;align-items:center;width:auto;min-height:40px;padding:.3rem .8rem;gap:.45rem;justify-content:flex-start}
+html:root body .flow-topic-tabs [role=tab] svg{width:18px;height:18px;flex:none}
+html:root body .flow-tab-pending{width:7px;height:7px;border-radius:50%;background:#d97706;flex:none;margin-left:.05rem}
+html:root body .flow-pending{margin:.9rem 0 0;padding:.7rem .9rem;border:1px solid #e0b46a;border-left:4px solid #b45309;border-radius:12px;background:#fff7ea;color:#3a2a10;font-size:.9rem;line-height:1.5}
+html:root body .flow-pending strong{color:#7c2d12}
+html:root body .flow-source-ref{display:inline-flex;align-items:center;min-height:32px;padding:.2rem .65rem;border:1px solid var(--cc-line);border-radius:999px;font-size:.8125rem;color:var(--cc-ink)}
+@media (prefers-color-scheme:dark){html:root body .flow-pending{background:#2f2616;border-color:#7a5a1f;border-left-color:#f59e0b;color:#f3e6cf}html:root body .flow-pending strong{color:#fbbf24}}
+:root[data-theme=dark] body .flow-pending,.dark body .flow-pending{background:#2f2616;border-color:#7a5a1f;border-left-color:#f59e0b;color:#f3e6cf}
+:root[data-theme=dark] body .flow-pending strong,.dark body .flow-pending strong{color:#fbbf24}
+@media (max-width:640px){html:root body .flow-topic-tabs{gap:.3rem;padding:.4rem}html:root body .flow-topic-tabs [role=tab]{padding:.25rem .6rem;min-height:36px;font-size:.8125rem;gap:.35rem}html:root body .flow-topic-tabs [role=tab] svg{display:none}}
+@media print{html:root body .flow-pending{display:block;border:1px solid #b45309;background:#fff;color:#000}html:root body .flow-topic-tabs{display:none!important}}
